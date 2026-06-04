@@ -1771,13 +1771,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* --- Save settings --- */
   saveBtn?.addEventListener('click', async () => {
-    const upiId = upiInput?.value?.trim();
-    if (!upiId) { upiInput?.focus(); setStatus('⚠ UPI ID is required'); return; }
-
+    const upiId = upiInput?.value?.trim() || '';
     const qrSrc = currentTab === 'upload'
       ? currentQrDataUrl
       : (qrUrlInput?.value?.trim() || '');
     const note = noteInput?.value?.trim() || '';
+
+    if (!upiId && !qrSrc) {
+      if (upiInput) upiInput.focus();
+      setStatus('⚠ Either UPI ID or QR Code is required');
+      return;
+    }
 
     saveBtn.disabled = true;
     saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
