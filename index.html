@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER | Admin Console</title>
+  
+  <!-- Google Fonts: Space Grotesk and Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styling -->
+  <link rel="stylesheet" href="admin.css?v=2">
+</head>
+<body>
+  <!-- Custom Cursor -->
+  <div class="custom-cursor"></div>
+  <div class="custom-cursor-follower"></div>
+
+  <!-- Header Navigation -->
+  <header class="navbar-container">
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='dashboard.html'" style="cursor: pointer;">
+        <img src="logo.png" alt="Hackateer Logo" class="nav-logo-img" style="height: 50px; width: auto; max-height: 50px; object-fit: contain; display: block;">
+        <span class="logo-badge">ADMIN</span>
+      </div>
+      
+      <div class="nav-actions">
+        <a href="https://hackateer.pages.dev/dashboard.html" class="btn-secondary nav-back-btn">
+          <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <div class="live-clock" id="live-clock">18:55</div>
+        
+        <div class="user-profile-menu">
+          <img src="" alt="User Avatar" class="navbar-avatar">
+          <span class="status-dot online"></span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Admin Portal Container -->
+  <main class="admin-wrapper">
+    <section class="admin-hero">
+      <div class="hero-bg-glow"></div>
+      <div class="hero-content">
+        <span class="section-meta">MANAGEMENT HUB</span>
+        <h1 class="admin-title">COHORT ARCHITECT</h1>
+        <p class="admin-desc">Define specifications, establish team metrics, and deploy new hackathon workspaces directly into the exploration grid.</p>
+      </div>
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="admin-tabs-nav">
+      <button class="admin-nav-tab active" data-tab="cohorts" id="tab-btn-cohorts">
+        <i class="fa-solid fa-layer-group"></i> Cohort Architect
+      </button>
+      <button class="admin-nav-tab" data-tab="payments" id="tab-btn-payments">
+        <i class="fa-solid fa-indian-rupee-sign"></i> Payments & Verifications
+        <span class="ps-pending-badge" id="nav-pending-payments-count" style="display:none;">0</span>
+      </button>
+      <button class="admin-nav-tab" data-tab="submissions" id="tab-btn-submissions">
+        <i class="fa-solid fa-rocket"></i> Project Submissions
+      </button>
+    </div>
+
+    <!-- Tab 1: Cohort Architect -->
+    <div class="admin-tab-content" id="tab-content-cohorts">
+      <div class="creator-grid">
+        <!-- Left side: Form -->
+        <section class="form-container">
+        <div class="card-glass-header">
+          <h2><i class="fa-solid fa-circle-plus"></i> Launch Cohort</h2>
+          <p>Deploy a live hackathon with automated verification checkpoints.</p>
+        </div>
+        
+        <form id="hackathon-form" novalidate>
+          <!-- Hackathon Name -->
+          <div class="form-group">
+            <label for="hack-name">Hackathon Name <span class="required">*</span></label>
+            <input type="text" id="hack-name" name="name" placeholder="e.g., Solana Hyperdrive Sandbox" required>
+            <span class="error-msg" id="error-name">Please specify a hackathon title.</span>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="hack-desc">Workspace Description <span class="required">*</span></label>
+            <textarea id="hack-desc" name="description" placeholder="Provide a brief abstract explaining the goals, tech stack, and build requirements of this cohort..." rows="4" required></textarea>
+            <span class="error-msg" id="error-desc">Please supply a description.</span>
+          </div>
+
+          <!-- Double columns: Team and Themes -->
+          <div class="form-row">
+            <!-- Team Size min/max -->
+            <div class="form-group">
+              <label>Team Boundaries <span class="required">*</span></label>
+              <div class="team-input-range">
+                <div class="range-field">
+                  <input type="number" id="team-min" name="teamMin" min="1" max="100000" value="1" placeholder="Min" required>
+                  <span>Min</span>
+                </div>
+                <div class="range-separator">to</div>
+                <div class="range-field">
+                  <input type="number" id="team-max" name="teamMax" min="1" max="100000" value="4" placeholder="Max" required>
+                  <span>Max</span>
+                </div>
+              </div>
+              <span class="error-msg" id="error-team">Invalid boundaries. Min must be <= Max.</span>
+            </div>
+
+            <!-- Theme Track Input (Custom Tags) -->
+            <div class="form-group">
+              <label>Theme Tracks <span class="required">*</span></label>
+              <div class="tags-input-container" id="tags-input-container">
+                <div class="tags-wrapper" id="tags-wrapper"></div>
+                <input type="text" id="hack-tags-input" placeholder="Type a theme and press Enter...">
+              </div>
+              <span class="error-msg" id="error-theme">Please provide at least one theme tag.</span>
+            </div>
+          </div>
+
+          <!-- Double columns: Registration Fee and Prize Pool -->
+          <div class="form-row">
+             <!-- Registration Fee -->
+            <div class="form-group">
+              <label>Registration Fee <span class="required">*</span></label>
+              <div class="fee-toggle-group">
+                <label class="fee-tab active" id="fee-free-tab" data-fee="free">
+                  <input type="radio" name="feeType" value="free" checked style="display:none;">
+                  <span>Free</span>
+                </label>
+                <label class="fee-tab" id="fee-paid-tab" data-fee="paid">
+                  <input type="radio" name="feeType" value="paid" style="display:none;">
+                  <span>Paid</span>
+                </label>
+              </div>
+              <div class="price-input-wrapper hidden" id="paid-price-input-wrapper" style="margin-top: 8px;">
+                <span class="currency-prefix">₹</span>
+                <input type="number" id="hack-price" name="price" min="0" value="0" placeholder="Fee amount (INR)">
+              </div>
+              <span class="error-msg" id="error-price">Please specify fee amount.</span>
+            </div>
+
+            <!-- Prize Pool -->
+            <div class="form-group">
+              <label for="hack-prize-pool">Prize Pool (INR) <span class="required">*</span></label>
+              <div class="price-input-wrapper">
+                <span class="currency-prefix">₹</span>
+                <input type="number" id="hack-prize-pool" name="prizePool" min="0" value="50000" placeholder="Prize Pool amount (INR)" required>
+              </div>
+              <span class="error-msg" id="error-prize-pool">Please specify prize pool.</span>
+            </div>
+          </div>
+
+          <!-- Dates Columns -->
+          <div class="form-row">
+            <!-- Registration End Date -->
+            <div class="form-group">
+              <label for="hack-reg-end">Registration Deadline <span class="required">*</span></label>
+              <input type="date" id="hack-reg-end" name="registrationEndDate" required>
+              <span class="error-msg" id="error-reg-end">Please choose a registration deadline.</span>
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+              <label for="hack-start">Project Start Date <span class="required">*</span></label>
+              <input type="date" id="hack-start" name="startDate" required>
+              <span class="error-msg" id="error-start">Must fall on or after registration deadline.</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Submission End Date -->
+            <div class="form-group">
+              <label for="hack-submit-end">Submission Deadline <span class="required">*</span></label>
+              <input type="date" id="hack-submit-end" name="submissionEndDate" required>
+              <span class="error-msg" id="error-submit-end">Must fall on or after project start date.</span>
+            </div>
+
+            <!-- End Date -->
+            <div class="form-group">
+              <label for="hack-end">Project End Date <span class="required">*</span></label>
+              <input type="date" id="hack-end" name="endDate" required>
+              <span class="error-msg" id="error-end">Must fall on or after submission deadline.</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Winner Announcement Date -->
+            <div class="form-group">
+              <label for="hack-winner-date">Winner Announcement <span class="required">*</span></label>
+              <input type="date" id="hack-winner-date" name="winnerAnnouncementDate" required>
+              <span class="error-msg" id="error-winner-date">Must fall on or after project end date.</span>
+            </div>
+            
+            <div class="form-group">
+              <!-- Empty group to preserve visual grid alignment -->
+            </div>
+          </div>
+
+          <!-- Cover Image Source selector -->
+          <div class="form-row">
+            <!-- Cover Image Source -->
+            <div class="form-group">
+              <label>Cover Image Source</label>
+              <div class="image-source-tabs">
+                <label class="tab-label active" data-source="preset">
+                  <input type="radio" name="imageSource" value="preset" checked style="display:none;">
+                  <span>Presets</span>
+                </label>
+                <label class="tab-label" data-source="upload">
+                  <input type="radio" name="imageSource" value="upload" style="display:none;">
+                  <span>Upload</span>
+                </label>
+                <label class="tab-label" data-source="url">
+                  <input type="radio" name="imageSource" value="url" style="display:none;">
+                  <span>Direct URL</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cover Preset select field -->
+          <div class="form-group" id="preset-select-group">
+            <label for="hack-preset">Cover Preset</label>
+            <select id="hack-preset" name="preset">
+              <option value="preset-ai">AI Neural Network (Preset)</option>
+              <option value="preset-web">Cryptographic Zero-Knowledge (Preset)</option>
+              <option value="preset-design">Abstract Vector Flow (Preset)</option>
+              <option value="preset-open">Source Code Terminal (Preset)</option>
+            </select>
+          </div>
+
+          <!-- Device File Upload field -->
+          <div class="form-group hidden" id="upload-file-group">
+            <label>Upload Image</label>
+            <div class="file-upload-zone" id="file-upload-zone">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <p class="file-upload-text">Drag & drop image or click to browse</p>
+              <p class="file-upload-subtext">Supports PNG, JPG, GIF up to 2MB</p>
+              <input type="file" id="hack-image-file" name="imageFile" accept="image/*" style="display: none;">
+            </div>
+            <div class="upload-preview-meta hidden" id="upload-file-name">Selected: none.png</div>
+            <span class="error-msg" id="error-file">Please upload a cover image file.</span>
+          </div>
+
+          <!-- Custom Cover URL input -->
+          <div class="form-group hidden" id="custom-image-url-group">
+            <label for="hack-image-url">Cover Image URL</label>
+            <input type="url" id="hack-image-url" name="imageUrl" placeholder="https://images.unsplash.com/... (must be direct URL)">
+            <span class="error-msg" id="error-image">Please provide a valid URL.</span>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-actions-row">
+            <button type="submit" class="btn-submit" id="btn-deploy-hack">
+              <span class="btn-text">Deploy Cohort Card</span>
+              <span class="btn-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+            </button>
+            <button type="button" class="btn-cancel-edit hidden" id="btn-cancel-edit">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right side: Visual Live Preview & Managed Cohorts -->
+      <div class="right-stack">
+        <!-- Visual Live Preview -->
+        <section class="preview-container">
+          <div class="container-title">
+            <h3><i class="fa-regular fa-eye"></i> Live Sandbox Preview</h3>
+            <span>Explore card layout scale</span>
+          </div>
+          
+          <div class="preview-sandbox">
+            <!-- Simulated 16:9 Explore Card -->
+            <div class="explore-card" id="card-preview">
+              <img class="card-bg-img" id="preview-bg" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&h=300&fit=crop" alt="Hackathon Cover">
+              <div class="card-overlay"></div>
+              <div class="card-content">
+                <div class="card-top">
+                  <div class="host-logo-wrapper">
+                    <i class="fa-solid fa-robot" id="preview-logo"></i>
+                  </div>
+                  <div class="card-visual-badge">Preview</div>
+                </div>
+                <div class="card-mid">
+                  <h3 class="card-title" id="preview-title">Hackathon Title</h3>
+                  <div class="card-meta-info">
+                    <span class="host-name-label" id="preview-host">Admin Managed</span>
+                    <span class="date-label" id="preview-dates">• Date - Range</span>
+                    <span class="builders-label" id="preview-builders"><i class="fa-solid fa-user-group"></i> 100</span>
+                  </div>
+                  <p class="card-desc" id="preview-desc">Workspace description abstract will dynamically render here when you type in the form.</p>
+                </div>
+                <div class="card-bottom">
+                  <div class="card-bottom-indicators">
+                    <div class="price-indicator">
+                      <span class="price-amount" id="preview-price">Free</span>
+                      <span class="price-label">Entry Fee</span>
+                    </div>
+                    <div class="prize-indicator">
+                      <span class="price-amount" id="preview-prize-pool">₹50,000</span>
+                      <span class="price-label">Prize Pool</span>
+                    </div>
+                  </div>
+                  <button class="btn-primary" type="button" disabled>Register</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Managed Cohorts List -->
+        <section class="managed-container">
+          <div class="container-title">
+            <h3><i class="fa-solid fa-list-check"></i> Managed Cohorts</h3>
+            <span id="managed-count">0 cohorts active</span>
+          </div>
+          
+          <div class="cohorts-list-wrapper">
+            <div class="empty-cohorts" id="empty-state">
+              <i class="fa-regular fa-folder-open"></i>
+              <p>No managed cohorts found. Use the editor to deploy custom hackathons.</p>
+            </div>
+            
+            <div class="cohorts-list hidden" id="cohorts-active-list">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    </div> <!-- End of Tab 1 -->
+
+    <!-- Tab 2: Payments & Verifications -->
+    <div class="admin-tab-content hidden" id="tab-content-payments">
+      <section class="payment-settings-section" id="payment-settings-section">
+    <div class="payment-settings-inner">
+      <div class="payment-settings-header">
+        <div class="ps-header-left">
+          <span class="section-meta">PAYMENT GATEWAY</span>
+          <h2><i class="fa-solid fa-indian-rupee-sign"></i> UPI Payment Configuration</h2>
+          <p>Configure your UPI ID and QR code that participants will see when paying the registration fee. Changes are saved to the database instantly.</p>
+        </div>
+        <div class="ps-header-status" id="ps-save-status">
+          <i class="fa-solid fa-circle-dot" style="color: var(--accent-green);"></i>
+          <span id="ps-status-text">Not saved yet</span>
+        </div>
+      </div>
+
+      <div class="payment-settings-grid">
+        <!-- Left: UPI Config -->
+        <div class="ps-card">
+          <div class="ps-card-header">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <h3>UPI Details</h3>
+          </div>
+
+          <div class="ps-form-group">
+            <label for="ps-upi-id">Your UPI ID <span class="required">*</span></label>
+            <div class="ps-input-wrap">
+              <i class="fa-solid fa-at"></i>
+              <input type="text" id="ps-upi-id" placeholder="yourname@upi or yourname@okicici" autocomplete="off">
+            </div>
+            <span class="ps-hint">This will be shown to participants on the payment screen</span>
+          </div>
+
+          <div class="ps-form-group">
+            <label for="ps-payment-note">Payment Note / Instructions (optional)</label>
+            <textarea id="ps-payment-note" rows="3" placeholder="e.g. Pay exactly ₹100. Include your team name in remarks."></textarea>
+          </div>
+
+          <div class="ps-form-group">
+            <label>QR Code Source</label>
+            <div class="ps-source-tabs">
+              <button type="button" class="ps-tab active" data-tab="url" id="ps-tab-url">
+                <i class="fa-solid fa-link"></i> Image URL
+              </button>
+              <button type="button" class="ps-tab" data-tab="upload" id="ps-tab-upload">
+                <i class="fa-solid fa-upload"></i> Upload File
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Input -->
+          <div class="ps-form-group" id="ps-url-group">
+            <label for="ps-qr-url">QR Code Image URL</label>
+            <div class="ps-input-wrap">
+              <i class="fa-solid fa-image"></i>
+              <input type="url" id="ps-qr-url" placeholder="https://... (direct link to QR image)">
+            </div>
+          </div>
+
+          <!-- File Upload -->
+          <div class="ps-form-group hidden" id="ps-upload-group">
+            <label>Upload QR Code Image</label>
+            <div class="ps-file-drop" id="ps-file-drop">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <p>Drag & drop or click to upload</p>
+              <span>PNG, JPG up to 2MB — stored as inline data</span>
+              <input type="file" id="ps-qr-file" accept="image/*" style="display:none;">
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary ps-save-btn" id="btn-save-payment-settings">
+            <i class="fa-solid fa-floppy-disk"></i> Save Payment Settings
+          </button>
+        </div>
+
+        <!-- Right: Live Preview -->
+        <div class="ps-card ps-preview-card">
+          <div class="ps-card-header">
+            <i class="fa-regular fa-eye"></i>
+            <h3>Live Preview</h3>
+          </div>
+          <p class="ps-preview-sub">This is what participants see when paying</p>
+
+          <div class="ps-payment-preview">
+            <div class="ps-preview-upi-row">
+              <span class="ps-preview-label">UPI ID</span>
+              <div class="ps-preview-upi-box">
+                <span id="ps-preview-upi-text">your-upi@bank</span>
+                <button type="button" class="ps-copy-btn" title="Copy"><i class="fa-solid fa-copy"></i></button>
+              </div>
+            </div>
+
+            <div class="ps-preview-qr-area" id="ps-preview-qr-area">
+              <!-- Shows real QR or placeholder -->
+              <div class="ps-qr-placeholder" id="ps-qr-placeholder">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>QR will appear here</span>
+              </div>
+              <img id="ps-preview-qr-img" src="" alt="Payment QR Code" class="hidden" style="max-width:180px; max-height:180px; border-radius:12px; border:2px solid var(--border-color);">
+            </div>
+
+            <div class="ps-preview-note" id="ps-preview-note-area" style="display:none;">
+              <i class="fa-solid fa-circle-info"></i>
+              <span id="ps-preview-note-text"></span>
+            </div>
+
+            <div class="ps-preview-footer">
+              <i class="fa-solid fa-shield-halved"></i>
+              Participants enter amount paid + UTR to confirm
+            </div>
+          </div>
+
+          <!-- Payment Stats -->
+          <div class="ps-stats-row" id="ps-payment-stats">
+            <div class="ps-stat">
+              <span class="ps-stat-val" id="ps-stat-pending">—</span>
+              <span class="ps-stat-lbl">Pending Payments</span>
+            </div>
+            <div class="ps-stat">
+              <span class="ps-stat-val" id="ps-stat-verified">—</span>
+              <span class="ps-stat-lbl">Verified</span>
+            </div>
+            <div class="ps-stat">
+              <span class="ps-stat-val" id="ps-stat-revenue">—</span>
+              <span class="ps-stat-lbl">Total Revenue</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Payment Verifications Table -->
+      <div class="ps-card full-width-card" style="border-top: 1px solid var(--border-color); width: 100%;">
+        <div class="ps-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-user-check" style="background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));"></i>
+            <h3>Pending Payment Verifications</h3>
+          </div>
+          <span class="ps-stat-lbl" id="pending-verifications-count" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 20px;">0 pending</span>
+        </div>
+        
+        <div class="ps-table-wrapper" style="overflow-x: auto; margin-top: 15px; border: 1px solid var(--border-color); border-radius: 12px;">
+          <table class="ps-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-secondary); font-weight: 700;">
+                <th style="padding: 12px 16px;">Team Name</th>
+                <th style="padding: 12px 16px;">Hackathon Name</th>
+                <th style="padding: 12px 16px;">Amount Paid</th>
+                <th style="padding: 12px 16px;">UTR / Reference ID</th>
+                <th style="padding: 12px 16px;">Submitted At</th>
+                <th style="padding: 12px 16px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pending-verifications-table-body">
+              <tr>
+                <td colspan="6" style="padding: 30px; text-align: center; color: var(--text-tertiary);">
+                  <i class="fa-solid fa-circle-check" style="font-size: 2rem; margin-bottom: 10px; display: block; color: var(--accent-green);"></i>
+                  All payments verified! No pending reviews.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  </div> <!-- End of Tab 2 -->
+
+  <!-- Tab 3: Project Submissions -->
+  <div class="admin-tab-content hidden" id="tab-content-submissions">
+    <section class="payment-settings-section" id="submissions-section">
+      <div class="payment-settings-inner">
+        <div class="payment-settings-header" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.03) 0%, rgba(37, 99, 235, 0.03) 100%);">
+          <div class="ps-header-left">
+            <span class="section-meta">PROJECT GRID</span>
+            <h2><i class="fa-solid fa-rocket" style="color:var(--accent-purple);"></i> Submitted Project Builds</h2>
+            <p>Review the completed builds, codebases, and live deployments submitted by verified teams across all hackathon cohorts.</p>
+          </div>
+          <div class="ps-header-status" style="background:var(--bg-secondary); border:1px solid var(--border-color); padding: 8px 14px; border-radius: 20px;">
+            <span id="submissions-count">0 projects submitted</span>
+          </div>
+        </div>
+        
+        <!-- Filter by Hackathon dropdown -->
+        <div class="submissions-filter-wrapper" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px; width: 100%;">
+          <label for="submissions-hackathon-filter" style="font-weight: 700; font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap;"><i class="fa-solid fa-filter"></i> Filter by Hackathon:</label>
+          <div style="position: relative; width: 280px;">
+            <select id="submissions-hackathon-filter" style="width: 100%; padding: 10px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); font-size: 0.85rem; outline: none; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none; border-color: var(--border-color);">
+              <option value="all">All Hackathons</option>
+            </select>
+            <i class="fa-solid fa-chevron-down" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-tertiary); font-size: 0.8rem;"></i>
+          </div>
+        </div>
+
+        <div class="ps-card" style="padding: 32px 36px; width: 100%;">
+          <div class="submissions-grid" id="all-submissions-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+            <div class="empty-cohorts" style="grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0; opacity: 0.7;">
+              <i class="fa-regular fa-folder-open" style="font-size: 3rem; color: var(--text-tertiary);"></i>
+              <p style="font-size: 0.95rem; color: var(--text-secondary); font-weight: 500;">No projects submitted yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div> <!-- End of Tab 3 -->
+
+  </main>
+
+  <!-- Settings Toast Alert -->
+  <div class="toast" id="toast-settings">
+    <div class="toast-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <div class="toast-body">
+      <h4>Settings Saved!</h4>
+      <p>Payment configuration updated successfully.</p>
+    </div>
+  </div>
+
+  <!-- Success Toast Alert -->
+  <div class="toast" id="toast-success">
+    <div class="toast-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <div class="toast-body">
+      <h4>Deployment Success!</h4>
+      <p>Cohort workspace card was compiled and pushed to explore index.</p>
+    </div>
+  </div>
+
+  <!-- Cohort Details Modal -->
+  <div class="modal-overlay" id="cohort-details-modal">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <h2 id="modal-cohort-title">Solana Sandbox Roster</h2>
+        <button class="btn-close-modal-x" id="btn-close-roster-x"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="modal-body-content">
+        <!-- Stats cards -->
+        <div class="roster-stats-grid">
+          <div class="stat-card">
+            <span class="stat-val" id="stat-total-teams">12</span>
+            <span class="stat-lbl">Active Teams</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="stat-total-members">48</span>
+            <span class="stat-lbl">Total Builders</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="stat-avg-size">4.0</span>
+            <span class="stat-lbl">Avg Team Size</span>
+          </div>
+        </div>
+
+        <!-- Roster directory -->
+        <div class="roster-directory-header">
+          <h3>Registered Teams & Participants</h3>
+        </div>
+        
+        <div class="roster-teams-list" id="roster-teams-list">
+          <!-- Dynamically populated teams cards -->
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary btn-close-modal" id="btn-close-roster">Close Roster</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="admin.js?v=3"></script>
+</body>
+</html>
